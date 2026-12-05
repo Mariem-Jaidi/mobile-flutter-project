@@ -1,30 +1,51 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:minishop/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('Aura Beauty : catalogue, filtres, favoris, détail et panier', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const MyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // 1. Vérifie le titre de la boutique et un produit maquillage
+    expect(find.text('Aura Beauty'), findsOneWidget);
+    expect(find.text('Rouge à Lèvres Velours Mat'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    // 2. Filtre par catégorie "Yeux"
+    await tester.tap(find.text('Yeux'));
+    await tester.pumpAndSettle();
+    expect(find.text('Palette Yeux Rose Gold'), findsOneWidget);
+    expect(find.text('Rouge à Lèvres Velours Mat'), findsNothing);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // 3. Ouvre la fiche détail et ajoute le produit aux favoris et au panier
+    await tester.drag(find.byType(ListView).first, const Offset(0, -250));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Palette Yeux Rose Gold'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Teinte sélectionnée'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.favorite_border_rounded));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('Ajouter ·'));
+    await tester.pumpAndSettle();
+
+    // 4. Retour à l'accueil puis ouverture de l'onglet Favoris
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Favoris'));
+    await tester.pumpAndSettle();
+    expect(find.text('Palette Yeux Rose Gold'), findsOneWidget);
+
+    // 5. Ouverture de l'onglet Panier et validation de la commande
+    await tester.tap(find.text('Panier'));
+    await tester.pumpAndSettle();
+    expect(find.text('Valider la commande'), findsOneWidget);
+
+    await tester.tap(find.text('Valider la commande'));
+    await tester.pumpAndSettle();
+    expect(find.text('Commande confirmée !'), findsOneWidget);
   });
 }
