@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/product.dart';
 
 /// Retourne une icône de secours adaptée à chaque catégorie maquillage.

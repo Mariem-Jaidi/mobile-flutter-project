@@ -5,11 +5,7 @@ class RatingStars extends StatelessWidget {
   final double? rating;
   final double iconSize;
 
-  const RatingStars({
-    super.key,
-    required this.rating,
-    this.iconSize = 14,
-  });
+  const RatingStars({super.key, required this.rating, this.iconSize = 14});
 
   @override
   Widget build(BuildContext context) {
